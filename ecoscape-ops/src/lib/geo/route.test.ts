@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { moveStop, routeOrder, suggestedOrder, type Stop } from "./route";
+import { moveStop, roundTripMiles, routeOrder, suggestedOrder, type Stop } from "./route";
 
 // Stops along a line east of the shop (longitude), plus one with no location.
 const SHOP = { lat: 40, lon: -73 };
@@ -18,6 +18,47 @@ describe("suggestedOrder", () => {
     // A is closest to the shop, but after A, C (next to A) comes before B.
     const stops = [at("B", -72.8), at("C", -73.25), at("A", -73.15)];
     expect(ids(suggestedOrder(SHOP, stops))).toEqual(["A", "C", "B"]);
+  });
+
+  // Kyle's lake loop: nearest first would double back across the lake for the far stop.
+  const LAKE_SHOP = { lat: 40.84487, lon: -73.1018 };
+  const LAKE: Stop<string>[] = [
+    ["Clifford", 40.828725, -73.140224],
+    ["Cleary", 40.830415, -73.102613],
+    ["Lakewood", 40.821162, -73.110774],
+    ["Magnolia", 40.843731, -73.1192],
+    ["Foster", 40.821553, -73.101126],
+    ["Warner", 40.834146, -73.116953],
+    ["High", 40.823375, -73.103594],
+  ].map(([id, lat, lon]) => ({ id: id as string, point: { lat: lat as number, lon: lon as number }, item: id as string }));
+
+  it("takes the shortest round trip when nearest first would double back", () => {
+    expect(ids(suggestedOrder(LAKE_SHOP, LAKE))).toEqual(["Magnolia", "Warner", "Clifford", "Lakewood", "Foster", "High", "Cleary"]);
+  });
+
+  it("gives the same route whatever order the visits come in", () => {
+    expect(ids(suggestedOrder(LAKE_SHOP, [...LAKE].reverse()))).toEqual(ids(suggestedOrder(LAKE_SHOP, LAKE)));
+  });
+
+  it("never makes a long day's route longer than nearest first would", () => {
+    // More stops than can all be weighed up: a scattered day of 30.
+    const many = Array.from({ length: 30 }, (_, i) => ({
+      id: String(i),
+      point: { lat: 40.8 + ((i * 37) % 30) / 500, lon: -73.1 - ((i * 53) % 31) / 400 },
+      item: String(i),
+    }));
+    const order = suggestedOrder(LAKE_SHOP, many);
+    expect(new Set(ids(order)).size).toBe(30);
+    const nearestFirst: typeof many = [];
+    let here = LAKE_SHOP;
+    const left = [...many];
+    while (left.length > 0) {
+      const next = left.reduce((a, b) => (roundTripMiles(here, [b.point]) < roundTripMiles(here, [a.point]) ? b : a));
+      left.splice(left.indexOf(next), 1);
+      nearestFirst.push(next);
+      here = next.point;
+    }
+    expect(roundTripMiles(LAKE_SHOP, order.map((s) => s.point!))).toBeLessThanOrEqual(roundTripMiles(LAKE_SHOP, nearestFirst.map((s) => s.point)));
   });
 
   it("puts stops it can't place last, in the order given", () => {

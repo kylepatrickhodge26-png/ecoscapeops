@@ -1,8 +1,8 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
-import { addDays, todayInTimeZone } from "../../src/lib/dates";
+import { addDays, nextWeekdayOnOrAfter, todayInTimeZone } from "../../src/lib/dates";
 import { geocodeQueries } from "./fakes";
-import { chooseFrequency, PASSWORD, signUpBusiness, uniqueEmail } from "./helpers";
+import { bookService, chooseFrequency, PASSWORD, signUpBusiness, uniqueEmail } from "./helpers";
 
 // Route ordering against the fake Census geocoder (tests/e2e/fake-services.mjs). The shop
 // is at 61 Clarendon Rd; the stops sit east and west of it:
@@ -97,7 +97,7 @@ test("an owner sets the shop address, and a day's visits go nearest first from i
   await expect(route(page, "Route").getByTestId("route-start")).toHaveText(`Starting from ${SHOP} (shop)`);
   await expect(stops(page, "Route")).toHaveText(["Near", "Middle", "Far", "West"]);
   await expect(route(page, "Route").getByTestId("stop-number")).toHaveText(["1", "2", "3", "4"]);
-  await expect(route(page, "Route")).toContainText("Suggested order: nearest stop first.");
+  await expect(route(page, "Route")).toContainText("Suggested order: the shortest round trip.");
 
   await page.goto("/settings");
   await expect(page.getByTestId("geo-summary")).toContainText("4 located · 0 waiting · 0 need a look");
@@ -287,4 +287,73 @@ test("another business never sees this business's shop, customers' locations or 
   await expect(other.getByText("Secret")).toHaveCount(0);
   await other.goto(`/customers/${ids.Secret}`);
   await expect(other.getByText("Customer not found")).toBeVisible();
+});
+
+test("booking shows the day you're already nearby, for a saved customer and for an address being typed", async ({ page }) => {
+  await signUpBusiness(page, "Best Day Lawns");
+  await setShop(page);
+  // Mondays at Near and Middle (east), Thursdays at West.
+  const monday = nextWeekdayOnOrAfter(addDays(today(), 7), 1);
+  const ids = await addCustomers(page, [
+    ["Near", "1 Near St"],
+    ["Middle", "2 Middle St"],
+    ["West", "4 West St"],
+    ["Far", "3 Far St"],
+  ]);
+  await bookService(page, { customerId: ids.Near, startDate: monday });
+  await bookService(page, { customerId: ids.Middle, startDate: monday });
+  await bookService(page, { customerId: ids.West, startDate: addDays(monday, 3) });
+
+  // Far is out east, past the Monday stops.
+  await page.goto(`/schedule/new?customer=${ids.Far}`);
+  const best = page.getByRole("group", { name: "Best day for this address" });
+  await expect(best.getByRole("button")).toHaveCount(2);
+  await expect(best.getByRole("button").first()).toContainText(/Monday.*Closest.*2 regular stops, closest 2\.6 mi away/);
+  await expect(best.getByRole("button").nth(1)).toContainText(/Thursday.*1 regular stop, 8\.4 mi away/);
+  await best.getByRole("button").first().click();
+  const nextMonday = nextWeekdayOnOrAfter(today(), 1);
+  await expect(page.getByLabel("First visit")).toHaveValue(nextMonday);
+  await expect(best.getByRole("button").first()).toHaveAttribute("aria-pressed", "true");
+  // A one-time job keeps its quick days, and says when you're nearby.
+  await page.getByLabel("One-time job").check();
+  await expect(page.getByRole("group", { name: "Pick a day" })).toBeVisible();
+  await expect(page.getByTestId("closest-day")).toContainText("You're closest on Mondays (2 regular stops, closest 2.6 mi away).");
+
+  // A new customer, while they're still on the phone: 8 Home Rd is out west, near Thursday's stop.
+  await page.goto("/customers/new");
+  await page.getByLabel("First name").fill("Caller");
+  await page.getByLabel("Property address").fill("8 Home Rd");
+  await page.getByLabel("Service", { exact: true }).fill("Mowing");
+  await expect(page.getByTestId("closest-day")).toContainText("You're closest on Thursdays (1 regular stop, 1.0 mi away).");
+  await expect(best.getByRole("button").first()).toContainText(/Thursday.*Closest/);
+  await best.getByRole("button").first().click();
+  await expect(page.getByLabel("First visit")).toHaveValue(nextWeekdayOnOrAfter(today(), 4));
+  await page.getByLabel("Price ($)").fill("45");
+  await page.getByRole("button", { name: "Add customer & book 6 visits" }).click();
+  await expect(page.getByText("Customer added, and their work is on the schedule.")).toBeVisible();
+
+  // An address that can't be placed says so, and booking still works without a suggestion.
+  await page.goto("/customers/new");
+  await page.getByLabel("Property address").fill("77 Nowhere Ln");
+  await page.getByLabel("Phone").fill("631-555-0199");
+  await expect(page.getByText("We couldn't find that address, so we can't suggest a day.")).toBeVisible();
+  await expect(page.getByRole("group", { name: "Pick a day" })).toBeVisible();
+});
+
+test("one business's regular stops never shape another's best day", async ({ browser }) => {
+  const acme = await (await browser.newContext({ timezoneId: TIME_ZONE })).newPage();
+  await signUpBusiness(acme, "Acme Days");
+  await setShop(acme);
+  const near = await addCustomer(acme, "Near", "1 Near St");
+  await bookService(acme, { customerId: near, startDate: addDays(today(), 7) });
+
+  const birch = await (await browser.newContext({ timezoneId: TIME_ZONE })).newPage();
+  await signUpBusiness(birch, "Birch Days");
+  await setShop(birch);
+  const answered = birch.waitForResponse("**/schedule/best-day");
+  await birch.goto("/customers/new");
+  await birch.getByLabel("Property address").fill("2 Middle St");
+  await birch.getByLabel("Phone").click();
+  expect(await (await answered).json()).toEqual({ fits: [] });
+  await expect(birch.getByRole("group", { name: "Best day for this address" })).toHaveCount(0);
 });

@@ -159,6 +159,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     question: "How do I add a whole list of customers at once?",
     answer: [
       "Customers → More → Import a list. Paste rows from a spreadsheet or pick a CSV file, check that each column is matched to the right field, look over the preview, then add them.",
+      "If your list says each customer's day of the week and price, their weekly visits are booked at the same time, starting the week you pick. Customers without a set day are just added.",
       "Customers who are already on file (same phone, or same name and address) and rows that can't be used are left out. Up to 500 rows at a time.",
       "Their addresses are looked up for routes while the Customers page is open.",
     ],
@@ -262,11 +263,21 @@ export const HELP_TOPICS: HelpTopic[] = [
     for: OWNER,
   },
   {
+    id: "best-day",
+    section: "Schedule",
+    question: "What's the best day to book a new customer?",
+    answer: [
+      "The day you're already nearby. When you add a customer or book a repeat job, the app shows your days closest to their address, with how many regular stops each one has. Tap one to use it.",
+      "Get their address first, then offer them that day. It needs your shop address in Settings, and at least one customer with repeat visits.",
+    ],
+    for: OWNER,
+  },
+  {
     id: "routes",
     section: "Schedule",
     question: "How does route order work?",
     answer: [
-      "Set your shop address in Settings. Each day's visits are put in driving order starting from the shop.",
+      "Set your shop address in Settings. Each day's visits are put in the order that makes the shortest round trip from the shop and back.",
       "Open a day on the Schedule to see each person's route. Use the arrows to change the order; your order is kept for that day.",
     ],
     for: OWNER,
