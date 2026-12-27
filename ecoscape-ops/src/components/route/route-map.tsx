@@ -8,9 +8,10 @@ export type MapStop = { n: number; name: string; lat: number; lon: number; done?
 
 // Today's route on a map: numbered pins in route order joined by a line, the next stop in green.
 // Leaflet touches the page directly, so it's loaded only in the browser, after the page shows.
-export function RouteMap({ stops, label }: { stops: MapStop[]; label: string }) {
+// `start` is the shop: the line leaves from it and comes back.
+export function RouteMap({ stops, label, start = null }: { stops: MapStop[]; label: string; start?: { lat: number; lon: number } | null }) {
   const el = useRef<HTMLDivElement>(null);
-  const key = JSON.stringify(stops);
+  const key = JSON.stringify([stops, start]);
 
   useEffect(() => {
     const node = el.current;
@@ -25,7 +26,15 @@ export function RouteMap({ stops, label }: { stops: MapStop[]; label: string }) 
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(map);
       const points = stops.map((s) => L.latLng(s.lat, s.lon));
-      if (points.length > 1) L.polyline(points, { color: "#2e6b3a", weight: 4, opacity: 0.85 }).addTo(map);
+      const home = start ? [L.latLng(start.lat, start.lon)] : [];
+      const line = [...home, ...points, ...home];
+      if (line.length > 1) L.polyline(line, { color: "#2e6b3a", weight: 4, opacity: 0.85 }).addTo(map);
+      for (const h of home) {
+        L.marker(h, {
+          title: "Shop",
+          icon: L.divIcon({ className: "route-pin-wrap", html: '<span class="route-pin shop">⌂</span>', iconSize: [30, 30], iconAnchor: [15, 15] }),
+        }).addTo(map);
+      }
       for (const s of stops) {
         const cls = `route-pin${s.next ? " next" : ""}${s.done ? " done" : ""}`;
         L.marker([s.lat, s.lon], {
@@ -33,7 +42,7 @@ export function RouteMap({ stops, label }: { stops: MapStop[]; label: string }) 
           icon: L.divIcon({ className: "route-pin-wrap", html: `<span class="${cls}">${s.n}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] }),
         }).addTo(map);
       }
-      map.fitBounds(L.latLngBounds(points), { padding: [28, 28], maxZoom: 16 });
+      map.fitBounds(L.latLngBounds(line), { padding: [28, 28], maxZoom: 16 });
     });
     return () => {
       cancelled = true;

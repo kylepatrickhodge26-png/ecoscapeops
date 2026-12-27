@@ -127,7 +127,7 @@ test("crew members can't reach the owner's pages or another crew member's jobs",
   await expect(maria.getByText("No jobs today")).toBeVisible();
 });
 
-test("a crew member can start, note, complete, and reschedule their jobs", async ({ page, browser }) => {
+test("a crew member can note, complete, and reschedule their jobs", async ({ page, browser }) => {
   await signUpBusiness(page, "Busy Crew Lawns");
   const customerId = await addCustomer(page, { firstName: "John", lastName: "Smith" });
   const mariaLink = await addCrewMember(page, "Maria");
@@ -136,18 +136,14 @@ test("a crew member can start, note, complete, and reschedule their jobs", async
   const maria = await joinCrew(browser, mariaLink);
   const card = jobCards(maria).first();
 
-  // Clocking in starts the job.
-  await card.getByRole("button", { name: "Clock in" }).click();
-  await expect(jobCards(maria).first().locator(".status-pill")).toHaveText("In progress");
-
-  await jobCards(maria).first().getByRole("button", { name: "Add note" }).click();
+  await card.getByRole("button", { name: "Add note" }).click();
   await maria.getByLabel("Note", { exact: true }).fill("Dog in yard");
   await maria.getByRole("button", { name: "Save note" }).click();
   await expect(maria.getByText("Note added.")).toBeVisible();
   await expect(jobCards(maria).first()).toContainText("Maria: Dog in yard");
 
-  // Clocking out and finishing completes it.
-  await jobCards(maria).first().getByRole("button", { name: "Clock out & finish" }).click();
+  // Done completes it.
+  await jobCards(maria).first().getByRole("button", { name: "Done" }).click();
   await expect(jobCards(maria).first().locator(".status-pill")).toHaveText("Completed");
   await expect(jobCards(maria).first().getByRole("button", { name: "Could not service" })).toHaveCount(0);
 

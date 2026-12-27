@@ -253,7 +253,7 @@ test("the dashboard counts an invoiced visit once, and shows what's owed and col
   await bookVisit(page, customer, "100");
   await completeVisit(page, "Cy Count");
 
-  await page.goto("/dashboard");
+  await page.goto("/overview");
   await expect(dashboardCard(page, "revenue").locator(".big")).toHaveText("$100.00");
 
   // Billed at $80 (a discount), plus $15 of materials.
@@ -268,7 +268,7 @@ test("the dashboard counts an invoiced visit once, and shows what's owed and col
   const invoiceUrl = page.url().split("?")[0];
 
   // A draft changes nothing yet.
-  await page.goto("/dashboard");
+  await page.goto("/overview");
   await expect(dashboardCard(page, "revenue").locator(".big")).toHaveText("$100.00");
   await expect(dashboardCard(page, "outstanding").locator(".big")).toHaveText("$0.00");
 
@@ -276,7 +276,7 @@ test("the dashboard counts an invoiced visit once, and shows what's owed and col
   await markSent(page);
   await recordPayment(page, "30", "Cash");
 
-  await page.goto("/dashboard");
+  await page.goto("/overview");
   // $80 for the visit (not $100 + $80), plus $15 of materials.
   await expect(dashboardCard(page, "revenue").locator(".big")).toHaveText("$95.00");
   await expect(dashboardCard(page, "revenue")).toContainText(`${formatPrice(30)} collected this month`);
@@ -306,7 +306,7 @@ test("crew members can't see invoices, and another business can't open them", as
     await maria.goto(path);
     await expect(maria).toHaveURL(/\/my-jobs$/);
   }
-  await maria.goto("/dashboard");
+  await maria.goto("/overview");
   await expect(maria.locator('[data-card="outstanding"]')).toHaveCount(0);
   await expect(maria.locator("main")).not.toContainText("$");
 

@@ -1,6 +1,6 @@
-// The app's menu: five sections instead of a long list, most-used first, with Today (the clock
-// and the day's route) always the first tab. Each section owns the pages under it, so the right
-// tab stays highlighted wherever you are, and its pages show as a short row of links at the top.
+// The app's menu: the day's route first, then planning the week, then customers. Each section
+// owns the pages under it, so the right tab stays highlighted wherever you are, and its pages
+// show as a short row of links at the top.
 
 export type SubLink = { href: string; label: string; badge?: number };
 export type NavSection = {
@@ -17,16 +17,16 @@ const owns = (pathname: string, prefix: string) => pathname === prefix || pathna
 
 export function ownerSections(opts: { newRequests: number; hasCrew: boolean }): NavSection[] {
   return [
-    { key: "home", href: "/dashboard", label: "Today", owns: ["/dashboard"], links: [] },
+    { key: "home", href: "/dashboard", label: "Route", owns: ["/dashboard"], links: [] },
     {
       key: "schedule",
-      href: "/schedule",
-      label: "Schedule",
-      owns: ["/schedule", "/my-jobs", "/weather"],
+      href: "/plan",
+      label: "Plan",
+      owns: ["/plan", "/schedule", "/my-jobs"],
       links: [
-        { href: "/schedule", label: "Schedule" },
+        { href: "/plan", label: "My week" },
+        { href: "/schedule", label: "Calendar" },
         ...(opts.hasCrew ? [{ href: "/my-jobs", label: "My jobs" }] : []),
-        { href: "/weather", label: "Weather" },
       ],
     },
     {
@@ -35,11 +35,16 @@ export function ownerSections(opts: { newRequests: number; hasCrew: boolean }): 
       label: "Customers",
       owns: ["/customers", "/requests"],
       badge: opts.newRequests,
-      links: [
-        { href: "/customers", label: "All customers" },
-        { href: "/requests", label: "Requests", badge: opts.newRequests },
-      ],
+      // Requests from the website form show up only when there's one waiting.
+      links:
+        opts.newRequests > 0
+          ? [
+              { href: "/customers", label: "All customers" },
+              { href: "/requests", label: "Requests", badge: opts.newRequests },
+            ]
+          : [],
     },
+    // The rest isn't in the menu bar: it's behind Menu, with the parts not in use folded away.
     {
       key: "money",
       href: "/money",
@@ -52,22 +57,11 @@ export function ownerSections(opts: { newRequests: number; hasCrew: boolean }): 
         { href: "/reports", label: "Reports" },
       ],
     },
-    {
-      key: "more",
-      href: "/more",
-      label: "More",
-      owns: ["/more", "/crew", "/time", "/settings", "/help"],
-      links: [
-        { href: "/crew", label: "Crew" },
-        { href: "/time", label: "Time" },
-        { href: "/settings", label: "Settings" },
-        { href: "/help", label: "Help" },
-      ],
-    },
+    { key: "more", href: "/more", label: "Menu", owns: ["/more", "/weather", "/crew", "/settings", "/help", "/overview", "/time"], links: [] },
   ];
 }
 
-// Crew members only ever get their own jobs: Today (clock and route) and all their jobs.
+// Crew members only ever get their own jobs: Today (their route) and all their jobs.
 export function crewSections(): NavSection[] {
   return [
     { key: "home", href: "/dashboard", label: "Today", owns: ["/dashboard"], links: [] },

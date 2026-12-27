@@ -16,9 +16,9 @@ describe("help", () => {
 
   it("shows crew only crew topics: nothing about invoices, quotes, customers or crew admin", () => {
     const crew = helpFor("crew").map((t) => t.id);
-    expect(crew).toContain("clock-in");
-    expect(crew).toContain("forgot-clock-out-crew");
-    for (const ownerOnly of ["invoice", "get-paid", "quote", "reports", "add-crew", "payroll", "find", "customer-faq", "forgot-clock-out-owner"]) {
+    expect(crew).toContain("route");
+    expect(crew).toContain("undo-crew");
+    for (const ownerOnly of ["invoice", "get-paid", "quote", "reports", "add-crew", "payroll", "find", "customer-faq", "forgot-clock-out-owner", "plan-week"]) {
       expect(crew).not.toContain(ownerOnly);
     }
     expect(helpFor("owner").map((t) => t.id)).not.toContain("no-prices");
@@ -35,7 +35,7 @@ describe("help", () => {
 
   it("groups topics by section, in order", () => {
     const sections = helpSections(helpFor("owner"));
-    expect(sections[0].section).toBe("Today and the clock");
+    expect(sections[0].section).toBe("Your route");
     expect(new Set(sections.map((s) => s.section)).size).toBe(sections.length);
     expect(sections.flatMap((s) => s.topics)).toHaveLength(helpFor("owner").length);
   });

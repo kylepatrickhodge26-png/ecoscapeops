@@ -6,6 +6,16 @@ Multi-tenant operations app for landscaping businesses: Next.js (App Router) on 
 
 **Built so far:** the multi-tenant foundation (business signup and login, strict per-business data isolation), **Customers** (add, edit, delete, list), **Scheduling** (recurring bookings, calendar and list views, job statuses), **Crew** (crew logins, job assignment, each crew member's own job view), the **Dashboard** (the home page), **Expenses** (a categorized expense log feeding the dashboard's profit), **Weather** (a live rain forecast for the service area, moving a rainy day's visits, and a ready-to-send text for each opted-in customer), **Invoicing** (invoices from visits and other items, a pay link offering each business's own payment apps, and payments recorded by the owner), **Route ordering** (each day's visits in driving order from the shop, per crew member, with arrows to change it), **Phone install** (add it to a phone's home screen like an app), **Quotes**, **Job photos and checklists**, **Reports and CSV export**, a public **Request form**, **Monthly invoices**, **Time tracking**, a **Today** screen with a one-tap **workday clock and job clock**, an owner **search box**, a **Help** page, a **customer FAQ**, **Done for the season** (pausing a customer's repeat visits), and **Rain days, handled for you** (rain marks for work hours on the calendar, and moving a rainy day's repeat visits automatically).
 
+## Route first
+
+The app is about one thing: the day's route.
+
+- **Three tabs for owners:** *Route* (`/dashboard`, home), *Plan* (`/plan`) and *Customers*. *Menu* has Weather, Crew, Settings and Help. Crew see *Today* (their own route) and *My jobs*.
+- **Route** shows one day: the map with the shop, then the stops in order with the next one open. Each stop has Directions, Done, Call, Text, Details, arrows to change the order, and Move to another day. It opens on today, or the next day with work; the arrows skip empty days. *Done* isn't offered on a day that hasn't come. With a crew, the owner picks whose route to see. Crew get Directions, Done and Details for today only, with no price or phone number.
+- **Plan my week** (`src/lib/routes/plan-week.ts`) suggests, never moves by itself. Two kinds of idea: put someone on a day you're already near them (when it saves at least half a mile, straight line, and doesn't take a day past 8 stops or your busiest day), and start some every-2-weeks customers a week later so busy and light weeks even out. *Yes* uses `move_visits` with later visits following. Each crew member's days are planned separately.
+- **Hidden, not deleted:** quotes, invoices, expenses, reports, the time clock and the monthly totals are under Menu → *Hidden tools*. The old Today screen is `/overview` (*Clock & numbers*). Requests from the website form appear under Customers only when one is waiting.
+- Where the sections below mention Today, the clock on Today, or the five-section menu, this section wins.
+
 ## Product decisions in this version
 
 The customer fields come from the Add Customer form in the prototype (`../EcoScape Ops.html`), as agreed in place of `SPEC.md`, which isn't in the repo.
@@ -378,7 +388,9 @@ src/
   app/(app)/                  signed-in shell (sidebar)
   app/(app)/customers/        list, new (customer + their work in one step), import, [id], [id]/edit, server actions
   app/(app)/schedule/         calendar/list, new booking, day/[date], jobs/[id], server actions
-  app/(app)/dashboard/        Today (home): your clock and route, crew right now, counts, + Add customer and + Book a job
+  app/(app)/dashboard/        Route (home): a day's map and stops
+  app/(app)/plan/             Plan my week: ideas for a shorter week, and the week at a glance
+  app/(app)/overview/         Clock & numbers (hidden tool): the clock, crew right now, counts and money
   app/(app)/time-clock/       workday clock and one-tap job clock (buttons, live timer, actions)
   app/(app)/expenses/         expense log by month, Log gas / Log equipment quick logs, add/edit/delete (owner)
   app/(app)/weather/          forecast, service area, work hours, move a day, the automatic rain check, rain delays, texts and undo (owner)

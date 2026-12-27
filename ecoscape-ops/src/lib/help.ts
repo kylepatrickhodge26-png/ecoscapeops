@@ -17,84 +17,51 @@ const OWNER: HelpRole[] = ["owner"];
 const CREW: HelpRole[] = ["crew"];
 
 export const HELP_TOPICS: HelpTopic[] = [
-  // Today and the clock
+  // The route
   {
-    id: "clock-in",
-    section: "Today and the clock",
-    question: "How do I clock in to a job?",
+    id: "route",
+    section: "Your route",
+    question: "How do I use the Route screen?",
     answer: [
-      "Open Today. Your next job is the big card at the top. Tap Clock in.",
-      "That one tap starts your workday (if it hasn't started), clocks you in and marks the job In progress.",
+      "It shows the day's stops in the order that makes the shortest loop from the shop and back. The next stop is open; tap any other to open it.",
+      "Tap Directions to drive there, and Done when you finish. The next stop opens by itself.",
     ],
     for: BOTH,
   },
   {
-    id: "clock-out",
-    section: "Today and the clock",
-    question: "How do I clock out?",
-    answer: [
-      "Done with the job? Tap Clock out & finish. It's marked completed and your next stop comes up.",
-      "Coming back to it later? Tap Clock out, not finished. The job stays open.",
-    ],
-    for: BOTH,
+    id: "other-days",
+    section: "Your route",
+    question: "How do I see another day's route?",
+    answer: ["Tap the arrows next to the day. They skip days with no work. You can also tap a day on Plan."],
+    for: OWNER,
   },
   {
-    id: "workday",
-    section: "Today and the clock",
-    question: "How do I start and end my workday?",
+    id: "plan-week",
+    section: "Your route",
+    question: "How does Plan my week work?",
     answer: [
-      "Tap Start my day at the top of Today, or just clock in to your first job, which starts it too.",
-      "Tap End my day when you head home. It asks once, so a stray tap can't end your day. Ending the day also clocks you out of a job if you forgot.",
-    ],
-    for: BOTH,
-  },
-  {
-    id: "cant-clock-in",
-    section: "Today and the clock",
-    question: "Why can't I clock in to a job?",
-    answer: [
-      "You can only be clocked in at one job at a time. Clock out of the other job first; the message tells you which one.",
-      "Crew can only clock in to jobs assigned to them, and nobody can clock in to a job that's completed or cancelled.",
-    ],
-    for: BOTH,
-  },
-  {
-    id: "forgot-clock-out-crew",
-    section: "Today and the clock",
-    question: "I forgot to clock out. What happens?",
-    answer: [
-      "A clock left running more than 16 hours closes itself the next time you clock in, so you're never stuck.",
-      "It's flagged for your boss to fix. Tell them the times you really worked.",
-    ],
-    for: CREW,
-  },
-  {
-    id: "forgot-clock-out-owner",
-    section: "Today and the clock",
-    question: "Someone forgot to clock out. How do I fix it?",
-    answer: [
-      "Go to More → Time. Forgotten clocks close themselves after 16 hours and show \"check it\".",
-      "Tap Edit, set the real times, and add a note saying why. The note is required so there's a record of every change.",
+      "Tap Plan. It looks at everyone with a repeat service and suggests moves: a day when you're already near someone, or starting some every-2-weeks people a week later so one week isn't packed and the next light.",
+      "Tap Yes on the ones you like. Their later visits move too. Nothing moves until you tap Yes, and the app doesn't tell customers, so let them know.",
     ],
     for: OWNER,
   },
   {
     id: "directions",
-    section: "Today and the clock",
+    section: "Your route",
     question: "How do I get directions or call the customer?",
-    answer: ["Tap the address on the job card to open directions in your maps app. Tap Call to phone the customer."],
+    answer: ["Open the stop and tap Directions. The owner can also tap Call or Text."],
     for: BOTH,
   },
   {
     id: "checklist",
-    section: "Today and the clock",
+    section: "Your route",
     question: "Where are the checklist, photos and notes?",
-    answer: ["Tap Checklist, photos & notes on the job card. Tick items off as you go, add photos and leave a note."],
+    answer: ["Open the stop and tap Details. Tick items off as you go, add photos and leave a note."],
     for: BOTH,
   },
   {
     id: "could-not-service",
-    section: "Today and the clock",
+    section: "Your route",
     question: "What if I can't do a job?",
     answer: [
       "Open the job and tap Could not service. Add a reason (locked gate, dog in the yard…), then pick a new day or cancel it.",
@@ -103,29 +70,22 @@ export const HELP_TOPICS: HelpTopic[] = [
     for: BOTH,
   },
   {
-    id: "crew-now",
-    section: "Today and the clock",
-    question: "How do I see who's working right now?",
-    answer: ["On Today, Crew right now shows who's on the clock, since when, and which job they're at. It appears once you have someone on your crew."],
-    for: OWNER,
-  },
-  {
     id: "my-jobs",
-    section: "Today and the clock",
+    section: "Your route",
     question: "Where are all my jobs?",
-    answer: ["Today shows today's jobs in route order. My jobs shows anything overdue, today, and the next 14 days."],
+    answer: ["Today shows today's stops in route order. My jobs shows anything overdue, today, and the next 14 days."],
     for: CREW,
   },
   {
     id: "no-prices",
-    section: "Today and the clock",
+    section: "Your route",
     question: "Why don't I see prices?",
     answer: ["Crew logins never show prices, invoices or money. Ask the owner if you need to know."],
     for: CREW,
   },
   {
     id: "undo-crew",
-    section: "Today and the clock",
+    section: "Your route",
     question: "I finished a job by mistake. What do I do?",
     answer: ["Tell the owner. They can open the visit, tap More, then Edit, and set its Status back to Scheduled."],
     for: CREW,
@@ -147,7 +107,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     section: "Customers",
     question: "How do I add a customer?",
     answer: [
-      "Tap + Add customer (on Today or Customers). A name, phone or email is enough to save. Add the property address so they show up on routes.",
+      "Tap + Add customer (on Customers). A name, phone or email is enough to save. Add the property address so they show up on routes.",
       "Their work goes in on the same form: choose Repeat service (like weekly mowing), One-time job (like a patio) or Not yet. Less-used details are under More details.",
       "Only tick \"OK to text them\" if they've agreed to get texts. The app never texts anyone who hasn't.",
     ],
@@ -212,7 +172,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     section: "Schedule",
     question: "How do I book a job?",
     answer: [
-      "Tap + Book a job (on Today or the Schedule). Pick the customer, then choose Repeat service or One-time job, and fill in the service, the price, how often and the first visit.",
+      "Tap + Add a stop on Route. Pick the customer, then choose Repeat service or One-time job, and fill in the service, the price, how often and the first visit.",
       "For repeat work the app keeps the next 6 visits on the schedule, adding the next one as each is done. Overdue visits don't count toward the 6.",
     ],
     for: OWNER,
@@ -222,9 +182,9 @@ export const HELP_TOPICS: HelpTopic[] = [
     section: "Schedule",
     question: "How do I move a job to another day?",
     answer: [
-      "Open the visit (find it on the Schedule, or search the customer's name) and tap Move. Pick Today, Tomorrow, another day this week, or any date, then tap the button to move it. Their other visits stay where they are, and you get a ready-made text for customers who agreed to texts.",
+      "Open the visit (find it on Plan → Calendar, or search the customer's name) and tap Move. Pick Today, Tomorrow, another day this week, or any date, then tap the button to move it. Their other visits stay where they are, and you get a ready-made text for customers who agreed to texts.",
       "Their regular day is changing? Tick Make (that day) their regular day. All their upcoming visits line up on the new weekday, every week or every 2 or 3 weeks as before, and it becomes their regular day. (A Sunday can't be a regular day.)",
-      "Several at once: open the day on the Schedule, tick the visits, pick the day and tap Move. On Today you can also tap Move next to a stop you won't get to.",
+      "Several at once: open the day on Plan → Calendar, tick the visits, pick the day and tap Move. On Route you can also open a stop and tap Move to another day.",
       "Rain day? Use Move a day's jobs on the Weather page to move the whole day at once. It gets a text ready for each customer who agreed to texts. The app can also do this for you when rain is likely during work hours (see below).",
     ],
     for: OWNER,
@@ -237,7 +197,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       "Yes. On the Weather page, under Work hours & rain days, set when you work and tick Move repeat visits automatically. Your service area has to be set first (also on the Weather page).",
       "The app checks the forecast after work the day before, and in the morning before work starts, whenever you open it. If there's a 50% or higher chance of rain during your work hours, that day's repeat visits (weekly mowing and the like) move to the next day without rain, never a Sunday. They're marked Weather delay, and their other visits stay on their regular day.",
       "One-time jobs and visits already started stay put. Those are your call.",
-      "You'll see a note on Today and the Schedule. Tap Text customers or undo to send each customer who agreed to texts a ready-made message, or to put everything back.",
+      "You'll see a note on Route and Plan → Calendar. Tap Text customers or undo to send each customer who agreed to texts a ready-made message, or to put everything back.",
     ],
     for: OWNER,
   },
@@ -286,7 +246,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     id: "assign",
     section: "Schedule",
     question: "How do I give a job to someone on my crew?",
-    answer: ["Add them under More → Crew first. Then an Assign to choice appears when you book a job or edit a visit."],
+    answer: ["Add them under Menu → Crew first. Then an Assign to choice appears when you book a job or edit a visit."],
     for: OWNER,
   },
   {
@@ -333,7 +293,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     answer: [
       "The visit's date has passed but it isn't marked completed or cancelled.",
       "If you did it, open it and tap Mark completed. If not, tap More, then Could not service to give it a new day or cancel it.",
-      "To clear a few at once: Schedule → List → Needs attention, tick them, then tap Mark visits done (the ones you did) or Cancel visits (the ones that didn't happen).",
+      "To clear a few at once: Plan → Calendar → List → Needs attention, tick them, then tap Mark visits done (the ones you did) or Cancel visits (the ones that didn't happen).",
       "Overdue visits don't use up the customer's upcoming ones: the app still keeps their next 6 on the schedule.",
     ],
     for: OWNER,
@@ -352,7 +312,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     section: "Money",
     question: "How do I send an invoice?",
     answer: [
-      "Money → Invoices → New invoice. Add the visits or anything else, then Send to customer.",
+      "Menu → Hidden tools → Money → Invoices → New invoice. Add the visits or anything else, then Send to customer.",
       "Open text sends the pay link from your phone, Copy link lets you email it, and Mark as sent is for a paper invoice.",
     ],
     for: OWNER,
@@ -386,7 +346,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     section: "Money",
     question: "How do I send a quote?",
     answer: [
-      "Money → Quotes → New quote. Send it by text, copy it, or print it.",
+      "Menu → Hidden tools → Money → Quotes → New quote. Send it by text, copy it, or print it.",
       "When they say yes, open the quote and use They said yes (Accept & book it) to put the work on the schedule.",
     ],
     for: OWNER,
@@ -396,8 +356,8 @@ export const HELP_TOPICS: HelpTopic[] = [
     section: "Money",
     question: "Where do I see how the business is doing?",
     answer: [
-      "Money → Reports shows revenue, expenses and profit for any dates, and Export for your accountant (CSV).",
-      "Log fuel, equipment and other costs under Money → Expenses.",
+      "Menu → Hidden tools → Money → Reports shows revenue, expenses and profit for any dates, and Export for your accountant (CSV).",
+      "Log fuel, equipment and other costs under Menu → Hidden tools → Money → Expenses.",
     ],
     for: OWNER,
   },
@@ -406,7 +366,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     section: "Money",
     question: "How do I log gas or equipment costs?",
     answer: [
-      "Go to Money → Expenses. At the top, tap Log gas or Log equipment and type the amount.",
+      "Go to Menu → Hidden tools → Money → Expenses. At the top, tap Log gas or Log equipment and type the amount.",
       "For anything else, tap + Add expense on the same page.",
     ],
     for: OWNER,
@@ -416,7 +376,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     section: "Money",
     question: "Can invoices be made for me automatically?",
     answer: [
-      "Yes. On Money → Invoices, tick Auto-create a draft invoice when a visit is marked completed.",
+      "Yes. On Menu → Hidden tools → Money → Invoices, tick Auto-create a draft invoice when a visit is marked completed.",
       "You still look over each draft and send it yourself.",
     ],
     for: OWNER,
@@ -428,7 +388,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     section: "Crew",
     question: "How do I add someone to my crew?",
     answer: [
-      "More → Crew. Type their name and tap Add and get invite link, then text them the link.",
+      "Menu → Crew. Type their name and tap Add and get invite link, then text them the link.",
       "They open it and make their own login. The link works once, for 14 days.",
     ],
     for: OWNER,
@@ -444,7 +404,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     id: "payroll",
     section: "Crew",
     question: "Where do I see hours for payroll?",
-    answer: ["More → Time shows Workday hours (for payroll) for each person, the hours on each job, and what each job earned per hour."],
+    answer: ["Menu → Hidden tools → Time shows Workday hours (for payroll) for each person, the hours on each job, and what each job earned per hour."],
     for: OWNER,
   },
 
@@ -465,6 +425,65 @@ export const HELP_TOPICS: HelpTopic[] = [
     question: "Does it work without signal?",
     answer: ["No. The app needs a connection to show jobs. If you lose signal, it says you're offline; try again when you're back in range."],
     for: BOTH,
+  },
+
+  // Tools that are hidden from the menu
+  {
+    id: "clock-in",
+    section: "Hidden tools",
+    question: "How do I clock in to a job?",
+    answer: [
+      "The time clock is hidden: open Menu → Hidden tools → Clock & numbers. Your next job is the big card at the top. Tap Clock in.",
+      "That one tap starts your workday (if it hasn't started), clocks you in and marks the job In progress.",
+    ],
+    for: OWNER,
+  },
+  {
+    id: "clock-out",
+    section: "Hidden tools",
+    question: "How do I clock out?",
+    answer: [
+      "Done with the job? Tap Clock out & finish. It's marked completed and your next stop comes up.",
+      "Coming back to it later? Tap Clock out, not finished. The job stays open.",
+    ],
+    for: OWNER,
+  },
+  {
+    id: "workday",
+    section: "Hidden tools",
+    question: "How do I start and end my workday?",
+    answer: [
+      "Tap Start my day at the top of Clock & numbers, or just clock in to your first job, which starts it too.",
+      "Tap End my day when you head home. It asks once, so a stray tap can't end your day. Ending the day also clocks you out of a job if you forgot.",
+    ],
+    for: OWNER,
+  },
+  {
+    id: "cant-clock-in",
+    section: "Hidden tools",
+    question: "Why can't I clock in to a job?",
+    answer: [
+      "You can only be clocked in at one job at a time. Clock out of the other job first; the message tells you which one.",
+      "Crew can only clock in to jobs assigned to them, and nobody can clock in to a job that's completed or cancelled.",
+    ],
+    for: OWNER,
+  },
+  {
+    id: "forgot-clock-out-owner",
+    section: "Hidden tools",
+    question: "Someone forgot to clock out. How do I fix it?",
+    answer: [
+      "Go to Menu → Hidden tools → Time. Forgotten clocks close themselves after 16 hours and show \"check it\".",
+      "Tap Edit, set the real times, and add a note saying why. The note is required so there's a record of every change.",
+    ],
+    for: OWNER,
+  },
+  {
+    id: "crew-now",
+    section: "Hidden tools",
+    question: "How do I see who's working right now?",
+    answer: ["On Clock & numbers, Crew right now shows who's on the clock, since when, and which job they're at. It appears once you have someone on your crew."],
+    for: OWNER,
   },
 ];
 

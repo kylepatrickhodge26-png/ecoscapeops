@@ -60,20 +60,20 @@ async function joinCrew(browser: Browser, owner: Page, name: string) {
 test("quick-logging gas and equipment on Expenses lowers this month's profit", async ({ page }) => {
   await signUpBusiness(page, "Quick Log Lawns");
   await bookToday(page, "300");
-  await page.goto("/dashboard");
+  await page.goto("/overview");
   await expect(profit(page).locator(".big")).toHaveText("$300.00");
 
   await quickLog(page, "Log gas", "62.40", "Speedway");
   await expect(page.getByText(`Logged $62.40 for fuel (Speedway) on ${formatShortDate(today())}.`)).toBeVisible();
   // The form closes after saving.
   await expect(page.getByRole("form", { name: "Log gas" })).toHaveCount(0);
-  await page.goto("/dashboard");
+  await page.goto("/overview");
   await expect(profit(page).locator(".big")).toHaveText("$237.60");
   await expect(profit(page)).toContainText("revenue minus $62.40 in expenses this month");
 
   await quickLog(page, "Log equipment", "410");
   await expect(page.getByText(/Logged \$410\.00 for equipment on/)).toBeVisible();
-  await page.goto("/dashboard");
+  await page.goto("/overview");
   await expect(profit(page).locator(".big")).toHaveText("-$172.40");
 
   await page.getByRole("link", { name: "$472.40 in expenses" }).click();
@@ -136,7 +136,7 @@ test("the full form logs any category, into the right month", async ({ page }) =
   await expect(page.locator('[data-card="month-total"] .big')).toHaveText("$180.00");
   await expect(page.locator('[data-card="by-category"]')).toContainText("Mulch");
 
-  await page.goto("/dashboard");
+  await page.goto("/overview");
   await expect(profit(page)).toContainText("revenue minus $180.00 in expenses this month");
 });
 
@@ -174,7 +174,7 @@ test("crew members never see expenses", async ({ page, browser }) => {
     await crew.goto(path);
     await expect(crew, path).toHaveURL(/\/my-jobs$/);
   }
-  await crew.goto("/dashboard");
+  await crew.goto("/overview");
   await expect(crew.getByRole("button", { name: "Log gas" })).toHaveCount(0);
   await expect(crew.locator("main")).not.toContainText("$");
   await expect(crew.getByText("Payroll")).toHaveCount(0);

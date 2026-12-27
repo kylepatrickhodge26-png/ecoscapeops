@@ -76,7 +76,8 @@ const KEYWORDS: Record<string, string[]> = {
   "add-crew": ["worker", "employee", "hire", "helper", "invite"],
   payroll: ["hours", "wages", "timesheet", "pay", "worked"],
   "forgot-clock-out-owner": ["forgot", "fix", "wrong", "hours", "left"],
-  "forgot-clock-out-crew": ["forgot", "left", "running"],
+  "plan-week": ["ideas", "shorter", "route", "biweekly"],
+  route: ["stops", "order", "finish", "done", "today"],
   "home-screen": ["install", "icon", "iphone", "android", "download", "phone"],
   expenses: ["gas", "fuel", "receipt", "cost", "spent", "equipment"],
   reports: ["profit", "revenue", "made", "make", "much", "earned", "taxes", "accountant", "export", "money", "business"],
@@ -222,6 +223,6 @@ export function helpMatches(query: string, role: HelpRole): HelpTopic[] {
 
 // The questions shown before anything is typed.
 export const POPULAR_QUESTIONS: Record<HelpRole, string[]> = {
-  owner: ["move", "could-not-service", "invoice", "record-payment", "add-crew", "forgot-clock-out-owner"],
-  crew: ["clock-in", "clock-out", "could-not-service", "forgot-clock-out-crew", "directions"],
+  owner: ["plan-week", "route", "move", "could-not-service", "rain-auto", "add-crew"],
+  crew: ["route", "directions", "could-not-service", "my-jobs", "undo-crew"],
 };

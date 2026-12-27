@@ -16,8 +16,8 @@ import { createClient } from "@/lib/supabase/server";
 // route only). The database enforces who may change which route; these validate input.
 
 const uuid = z.uuid();
-// Where to go back to after a change: a day's routes, or My jobs.
-const RETURN_TO = /^\/(my-jobs|schedule\/day\/\d{4}-\d{2}-\d{2})$/;
+// Where to go back to after a change: the route screen, a day's routes, or My jobs.
+const RETURN_TO = /^\/(dashboard|my-jobs|schedule\/day\/\d{4}-\d{2}-\d{2})$/;
 
 type Route = { date: string; crewMemberId: string | null; returnTo: string };
 
