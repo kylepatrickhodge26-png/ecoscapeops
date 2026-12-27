@@ -123,14 +123,14 @@ test("crew get Help for their own work, and no search", async ({ page, browser }
   await expect(crew).toHaveURL(/\/help$/);
   // Each question in the list (the page may also show popular questions at the top).
   const question = (p: Page, q: string) => p.locator("details > summary", { hasText: q });
-  await expect(question(crew, "How do I clock in to a job?")).toBeVisible();
+  await expect(question(crew, "How do I use the Route screen?")).toBeVisible();
   await expect(question(crew, "Why don't I see prices?")).toBeVisible();
   await expect(crew.locator("main")).not.toContainText("How do I send an invoice?");
   await expect(crew.locator("main")).not.toContainText("Venmo");
-  await question(crew, "How do I clock out?").click();
-  await expect(crew.locator("details#clock-out")).toContainText("Tap Clock out & finish");
+  await question(crew, "I finished a job by mistake. What do I do?").click();
+  await expect(crew.locator("details#undo-crew")).toContainText("Tell the owner");
 
-  // The owner's Help has the owner's questions, under More.
+  // The owner's Help has the owner's questions, under Menu.
   await page.goto("/more");
   await page.getByRole("link", { name: /^Help/ }).first().click();
   await expect(question(page, "How do I send an invoice?")).toBeVisible();

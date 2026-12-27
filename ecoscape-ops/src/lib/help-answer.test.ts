@@ -15,6 +15,7 @@ describe("asking Help a question", () => {
       ["how do I bill someone", "invoice"],
       ["how do customers pay me", "get-paid"],
       ["send an estimate", "quote"],
+      ["plan my week", "plan-week"],
       ["my guy forgot to clock out", "forgot-clock-out-owner"],
       ["add a worker", "add-crew"],
       ["hours for payroll", "payroll"],
@@ -50,7 +51,7 @@ describe("asking Help a question", () => {
   });
 
   it("answers crew questions for crew, and never shows them money topics", () => {
-    expect(top("how do i clock in", "crew")).toBe("clock-in");
+    expect(top("how do i get directions", "crew")).toBe("directions");
     expect(top("I finished a job by mistake", "crew")).toBe("undo-crew");
     expect(top("where are my jobs this week", "crew")).toBe("my-jobs");
     const owner = new Set(helpFor("owner").filter((t) => !t.for.includes("crew")).map((t) => t.id));

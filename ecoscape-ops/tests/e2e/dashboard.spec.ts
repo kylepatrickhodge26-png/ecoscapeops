@@ -46,8 +46,10 @@ async function joinCrew(browser: Browser, inviteUrl: string) {
   return page;
 }
 
-test("a new business's dashboard starts at zero, with its two buttons one tap away", async ({ page }) => {
+// The totals live on Clock & numbers (/overview), one of the hidden tools.
+test("a new business's numbers start at zero, with its two buttons one tap away", async ({ page }) => {
   await signUpBusiness(page, "Fresh Start Lawns");
+  await page.goto("/overview");
   await expect(card(page, "today").locator(".big")).toHaveText("0");
   await expect(card(page, "tomorrow").locator(".big")).toHaveText("0");
   await expect(card(page, "week").locator(".big")).toHaveText("0");
@@ -61,10 +63,10 @@ test("a new business's dashboard starts at zero, with its two buttons one tap aw
   await expect(head.getByRole("link")).toHaveText(["+ Add customer", "+ Book a job"]);
   await head.getByRole("link", { name: "+ Add customer" }).click();
   await expect(page).toHaveURL(/\/customers\/new$/);
-  await page.goto("/dashboard");
+  await page.goto("/overview");
   await head.getByRole("link", { name: "+ Book a job" }).click();
   await expect(page).toHaveURL(/\/schedule\/new$/);
-  await page.goto("/dashboard");
+  await page.goto("/overview");
   // Nothing needs a look yet.
   await expect(page.getByRole("link", { name: "Review" })).toHaveCount(0);
 });
@@ -92,7 +94,7 @@ test("counts and revenue follow what's booked, completed, and cancelled", async 
     (inThisMonth(addDays(t, 6)) ? 120 : 0) +
     (inThisMonth(addDays(t, 7)) ? 40 : 0);
 
-  await page.goto("/dashboard");
+  await page.goto("/overview");
   await expect(card(page, "today").locator(".big")).toHaveText("1");
   await expect(card(page, "today")).toContainText("0 completed · 1 remaining");
   await expect(card(page, "tomorrow").locator(".big")).toHaveText("1");
@@ -118,7 +120,7 @@ test("counts and revenue follow what's booked, completed, and cancelled", async 
   await expect(page.getByText("Visit cancelled.")).toBeVisible();
   if (inThisMonth(addDays(t, 1))) booked -= 70;
 
-  await page.goto("/dashboard");
+  await page.goto("/overview");
   await expect(card(page, "today")).toContainText("1 completed · 0 remaining");
   await expect(card(page, "tomorrow").locator(".big")).toHaveText("0");
   await expect(card(page, "week").locator(".big")).toHaveText("2");
@@ -139,7 +141,7 @@ test("a crew member's dashboard counts only their own jobs and shows no money", 
   await book(page, customer, { service: "Edging", price: "10", date: t, assignee: "Unassigned" });
 
   const maria = await joinCrew(browser, mariaLink);
-  await maria.goto("/dashboard");
+  await maria.goto("/overview");
   await expect(card(maria, "revenue")).toHaveCount(0);
   await expect(card(maria, "profit")).toHaveCount(0);
   await expect(maria.locator("main")).not.toContainText("$");
@@ -152,14 +154,14 @@ test("a crew member's dashboard counts only their own jobs and shows no money", 
   for (const other of ["Hedge trimming", "Leaf cleanup", "Edging"]) await expect(maria.getByText(other)).toHaveCount(0);
 
   const luis = await joinCrew(browser, luisLink);
-  await luis.goto("/dashboard");
+  await luis.goto("/overview");
   await expect(luis.locator("[data-today-stop]")).toHaveCount(1);
   await expect(luis.locator("[data-today-stop]").first()).toContainText("Hedge trimming");
   await expect(luis.getByText("Mowing")).toHaveCount(0);
   await expect(luis.locator("main")).not.toContainText("$");
 
   // The owner sees the whole business.
-  await page.goto("/dashboard");
+  await page.goto("/overview");
   await expect(card(page, "today").locator(".big")).toHaveText("3");
   await expect(card(page, "tomorrow").locator(".big")).toHaveText("1");
 });
@@ -171,13 +173,13 @@ test("a crew member acting on a job from their dashboard updates their numbers",
   await book(page, customer, { price: "65", date: today(), assignee: "Maria" });
 
   const maria = await joinCrew(browser, link);
-  await maria.goto("/dashboard");
+  await maria.goto("/overview");
   await maria.getByRole("button", { name: "Clock in" }).click();
   await maria.getByRole("button", { name: "Clock out & finish" }).click();
   await expect(maria.getByText("All done for today")).toBeVisible();
   await expect(maria.getByText("Done today (1)")).toBeVisible();
 
-  await page.goto("/dashboard");
+  await page.goto("/overview");
   await expect(card(page, "revenue")).toContainText(`${formatPrice(65)} completed so far`);
 });
 
@@ -192,20 +194,20 @@ test("another business's crew member sees none of this business's numbers", asyn
   const zoe = await joinCrew(browser, await addCrewMember(birchOwner, "Zoe"));
 
   await expect(zoe.getByTestId("business-name")).toHaveText("Birch Tree Services");
-  await zoe.goto("/dashboard");
+  await zoe.goto("/overview");
   await expect(zoe.getByText("Nothing on your route today")).toBeVisible();
   await expect(zoe.getByText("Secret Client")).toHaveCount(0);
 
-  await birchOwner.goto("/dashboard");
+  await birchOwner.goto("/overview");
   await expect(card(birchOwner, "today").locator(".big")).toHaveText("0");
   await expect(card(birchOwner, "revenue").locator(".big")).toHaveText("$0.00");
 });
 
-test("everyone's home is their dashboard", async ({ page, browser }) => {
+test("everyone's home is the route", async ({ page, browser }) => {
   await signUpBusiness(page, "Home Lawns");
   await page.goto("/");
   await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByRole("link", { name: "Today" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: "Route" })).toHaveAttribute("aria-current", "page");
 
   const crew = await joinCrew(browser, await addCrewMember(page, "Maria"));
   const nav = crew.getByRole("navigation", { name: "Main" });

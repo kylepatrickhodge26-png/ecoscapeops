@@ -16,7 +16,6 @@ import { createClient } from "@/lib/supabase/server";
 import { formatClock, formatDateTime, formatHours } from "@/lib/time/format";
 
 import { JobExtras } from "../../../job-extras/job-extras";
-import { JobClock } from "../../../time-clock/job-clock";
 import { couldNotService, deleteJob, markJobCompleted } from "../../actions";
 import { getJobOr404 } from "../../get-job";
 import { MovedNotice } from "../../moved-notice";
@@ -187,16 +186,13 @@ export default async function JobPage(props: PageProps<"/schedule/jobs/[id]">) {
         </div>
       </div>
 
+      {timeEntries.length > 0 && (
       <div className="panel" data-testid="job-time">
         <div className="panel-head">
           <h3>Time</h3>
-          {timeEntries.length > 0 && <span className="subtext">{formatHours(Math.round(loggedHours * 100) / 100)} logged</span>}
+          <span className="subtext">{formatHours(Math.round(loggedHours * 100) / 100)} logged</span>
         </div>
         <div className="panel-body">
-          <JobClock jobId={job.id} status={job.status} />
-          {timeEntries.length === 0 ? (
-            <p className="hint">No time logged yet. Crew clock in and out from their job view.</p>
-          ) : (
             <ul className="time-list">
               {timeEntries.map((t) => (
                 <li key={t.id}>
@@ -207,9 +203,9 @@ export default async function JobPage(props: PageProps<"/schedule/jobs/[id]">) {
                 </li>
               ))}
             </ul>
-          )}
         </div>
       </div>
+      )}
 
       <div className="panel">
         <div className="panel-head">

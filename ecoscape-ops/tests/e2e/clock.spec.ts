@@ -3,7 +3,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { addDays, todayInTimeZone } from "../../src/lib/dates";
 import { chooseFrequency, PASSWORD, signUpBusiness, uniqueEmail } from "./helpers";
 
-// The Today screen: start the day, clock in to the next visit, clock out & finish, end the day,
+// Clock & numbers (/overview), one of the hidden tools: start the day, clock in to the next visit, clock out & finish, end the day,
 // each a single tap, for crew members and the owner alike.
 const TIME_ZONE = "America/New_York";
 test.use({ timezoneId: TIME_ZONE });
@@ -59,10 +59,8 @@ test("a crew member runs their day from Today, one tap at a time", async ({ page
   await book(page, jane, "Mowing", "Maria");
   await book(page, bob, "Edging", "Maria");
 
-  // Today opens on the next job, with one big button.
-  await maria.goto("/");
-  await expect(maria).toHaveURL(/\/dashboard$/);
-  await expect(maria.getByRole("heading", { name: "Today", level: 1 })).toBeVisible();
+  // It opens on the next job, with one big button.
+  await maria.goto("/overview");
   await expect(workday(maria).getByRole("button", { name: "Start my day" })).toBeVisible();
   await expect(nowCard(maria).locator(".now-label")).toHaveText("Next up · Stop 1 of 2");
   await expect(nowCard(maria).locator(".now-customer")).toHaveText("Jane Adams");
@@ -77,7 +75,7 @@ test("a crew member runs their day from Today, one tap at a time", async ({ page
   await expect(maria.locator(".today-list").getByRole("button", { name: "Clock in" })).toHaveCount(0);
 
   // The owner sees who's working, and where.
-  await page.goto("/dashboard");
+  await page.goto("/overview");
   const crewNow = page.getByTestId("crew-now");
   await expect(crewNow).toContainText("1 of 2 on the clock");
   await expect(crewNow.locator('li[data-crew="Maria"]')).toContainText("On since");
@@ -115,7 +113,7 @@ test("the owner clocks into their own jobs from Today too", async ({ page }) => 
   const ann = await addCustomer(page, "Ann Cho");
   await book(page, ann, "Mowing");
 
-  await page.goto("/dashboard");
+  await page.goto("/overview");
   await expect(nowCard(page).locator(".now-customer")).toHaveText("Ann Cho");
   await nowCard(page).getByRole("button", { name: "Clock in" }).click();
   await expect(workday(page)).toContainText("On the clock since");
@@ -124,11 +122,11 @@ test("the owner clocks into their own jobs from Today too", async ({ page }) => 
   await expect(page.locator(".today-done .status-pill")).toHaveText("Completed");
 });
 
-test("Today is the first tab, and everything else is one tap away", async ({ page, browser }) => {
+test("the route is the first tab, with three tabs in all", async ({ page, browser }) => {
   await signUpBusiness(page, "Menu Lawns");
   const nav = page.getByRole("navigation", { name: "Main" });
-  await expect(nav.getByRole("link")).toHaveText(["Today", "Schedule", "Customers"]);
-  await expect(nav.getByRole("link", { name: "Today" })).toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole("link")).toHaveText(["Route", "Plan", "Customers"]);
+  await expect(nav.getByRole("link", { name: "Route" })).toHaveAttribute("aria-current", "page");
   const maria = await joinCrew(browser, await addCrewMember(page, "Maria"));
   await expect(maria.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveText(["Today", "My jobs"]);
 });
@@ -142,7 +140,7 @@ test("crew only clock into their own jobs, and another business sees no one's cl
   await book(page, jane, "Mowing", "Maria");
   await book(page, zed, "Hedge trimming", "Luis");
 
-  await maria.goto("/dashboard");
+  await maria.goto("/overview");
   await expect(maria.locator("[data-today-stop]")).toHaveCount(1);
   await expect(maria.locator("main")).not.toContainText("Zed Quinn");
   await nowCard(maria).getByRole("button", { name: "Clock in" }).click();
@@ -150,7 +148,7 @@ test("crew only clock into their own jobs, and another business sees no one's cl
 
   const other = await (await browser.newContext({ timezoneId: TIME_ZONE })).newPage();
   await signUpBusiness(other, "Nosy Lawns");
-  await other.goto("/dashboard");
+  await other.goto("/overview");
   await expect(other.getByTestId("crew-now")).toHaveCount(0);
   await expect(other.locator("main")).not.toContainText("Maria");
   await other.goto("/time");
@@ -161,7 +159,7 @@ test("crew only clock into their own jobs, and another business sees no one's cl
 test("the owner fixes a workday someone forgot to end", async ({ page, browser }) => {
   await signUpBusiness(page, "Fix Lawns");
   const maria = await joinCrew(browser, await addCrewMember(page, "Maria"));
-  await maria.goto("/dashboard");
+  await maria.goto("/overview");
   await workday(maria).getByRole("button", { name: "Start my day" }).click();
   await expect(workday(maria)).toContainText("On the clock since");
 

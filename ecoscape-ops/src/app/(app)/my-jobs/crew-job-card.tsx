@@ -1,10 +1,11 @@
+import { ActionButton } from "@/components/action-button";
 import { StatusPill } from "@/components/job-status";
 import { customerDisplayName } from "@/lib/customers/schema";
 import { addDays, formatShortDate } from "@/lib/dates";
 import { isClosed, type JobStatus } from "@/lib/schedule/constants";
 
 import { JobExtras } from "../job-extras/job-extras";
-import { JobClock } from "../time-clock/job-clock";
+import { markStopDone } from "../dashboard/actions";
 import { CouldNotService } from "../schedule/jobs/[id]/could-not-service";
 import { addMyJobNote, crewCouldNotService } from "./actions";
 import { AddNote } from "./crew-job-actions";
@@ -61,10 +62,11 @@ export function CrewJobCard({ job, today, showDate = false }: { job: CrewJob; to
       {job.access_instructions && <div className="notice compact">Access: {job.access_instructions}</div>}
       {job.service_notes && <div className="notice compact pre-line">Customer notes: {job.service_notes}</div>}
       {job.notes && <div className="job-notes-inline pre-line">{job.notes}</div>}
-      {/* Clock in starts the job; Clock out & finish completes it. */}
-      <JobClock jobId={job.id} status={job.status} compact />
       <JobExtras jobId={job.id} />
       <div className="actions">
+        {open && job.scheduled_date <= today && (
+          <ActionButton action={markStopDone.bind(null, job.id)} label="Done" pendingLabel="Saving…" />
+        )}
         {open && (
           <CouldNotService
             action={crewCouldNotService.bind(null, job.id, job.scheduled_date)}

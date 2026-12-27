@@ -5,7 +5,7 @@ import { requireOwner } from "@/lib/auth";
 import { signOut } from "../../(auth)/actions";
 import { HubTiles } from "../hub-tiles";
 
-export const metadata: Metadata = { title: "More" };
+export const metadata: Metadata = { title: "Menu" };
 
 export default async function MorePage() {
   const { user } = await requireOwner();
@@ -13,19 +13,29 @@ export default async function MorePage() {
     <>
       <div className="pagehead">
         <div>
-          <h1>More</h1>
+          <h1>Menu</h1>
           <div className="meta">Signed in as {user.email}</div>
         </div>
       </div>
       <HubTiles
         tiles={[
-          { href: "/money", title: "Money", text: "Quotes, invoices, expenses and reports." },
-          { href: "/crew", title: "Crew", text: "Add the people who work with you and give them their own login." },
-          { href: "/time", title: "Time", text: "Hours on each job, and which work pays best per hour." },
-          { href: "/settings", title: "Settings", text: "Shop address, work hours, checklists, photo storage and your customer FAQ." },
-          { href: "/help", title: "Help", text: "How to clock in, book jobs, send invoices and more." },
+          { href: "/weather", title: "Weather", text: "The rain forecast, and moving a rainy day's jobs." },
+          { href: "/crew", title: "Crew", text: "Give the people who work with you their own login." },
+          { href: "/settings", title: "Settings", text: "Your shop address, where every route starts, and work hours." },
+          { href: "/help", title: "Help", text: "How to plan a week, move a job and more." },
         ]}
       />
+      {/* Not in use, but nothing was thrown away: old records are still here. */}
+      <details className="more-hidden">
+        <summary>Hidden tools</summary>
+        <HubTiles
+          tiles={[
+            { href: "/money", title: "Money", text: "Quotes, invoices, expenses and reports." },
+            { href: "/overview", title: "Clock & numbers", text: "The time clock, and this month's totals." },
+            { href: "/time", title: "Time", text: "Hours on each job." },
+          ]}
+        />
+      </details>
       <form action={signOut} className="more-signout">
         <button type="submit" className="btn secondary">
           Sign out

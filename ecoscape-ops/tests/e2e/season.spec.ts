@@ -95,7 +95,7 @@ test("crew stop seeing a paused customer, and the Edit form's Status works the s
   await book(page, bob, "Mowing", "Every week", today(), "Maria");
   await expect(page.getByText(/booked for/)).toBeVisible();
 
-  await maria.goto("/dashboard");
+  await maria.goto("/overview");
   await expect(maria.locator(".now-card .now-customer")).toHaveText("Bob Lee");
 
   await page.goto(`/customers/${bob}/edit`);
@@ -113,7 +113,7 @@ test("crew stop seeing a paused customer, and the Edit form's Status works the s
   await page.getByLabel("Status").selectOption("Active");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(upcomingRows(page)).toHaveCount(6);
-  await maria.goto("/dashboard");
+  await maria.goto("/overview");
   await expect(maria.locator(".now-card .now-customer")).toHaveText("Bob Lee");
 });
 

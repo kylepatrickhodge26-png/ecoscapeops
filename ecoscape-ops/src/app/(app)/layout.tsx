@@ -36,7 +36,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
         </div>
         {role === "owner" && <SearchBox />}
-        {/* Owners get three tabs; money, crew and settings live behind Menu. Crew keep Today and My jobs. */}
+        {/* Owners get three tabs; weather, crew, settings and the rest live behind Menu. Crew keep Today and My jobs. */}
         <NavLinks sections={role === "owner" ? sections.filter((s) => TAB_KEYS.includes(s.key)) : sections} />
         <div className="sidebar-foot">
           <div className="signed-in-as" title={user.email}>

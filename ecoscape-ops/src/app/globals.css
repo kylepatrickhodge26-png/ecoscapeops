@@ -3477,3 +3477,252 @@ td:first-child {
     display: none;
   }
 }
+
+/* ---------- Route: the one main screen, and Plan ---------- */
+.route-page {
+  max-width: 720px;
+}
+.route-page .route-map {
+  height: 280px;
+}
+.route-pin.shop {
+  background: #fff;
+  color: #10241b;
+  border-color: #10241b;
+  font-size: 17px;
+}
+.day-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.day-title {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.day-title h1,
+.day-title h2 {
+  margin: 0;
+  font-size: 24px;
+}
+.day-title .meta {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+@media (max-width: 640px) {
+  .day-title h1 {
+    font-size: 21px;
+  }
+}
+.day-arrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 26px;
+  line-height: 1;
+  text-decoration: none;
+}
+.day-arrow.off {
+  opacity: 0.3;
+}
+.day-back {
+  margin: -6px 0 12px;
+  text-align: center;
+  font-size: 13.5px;
+}
+.route-who {
+  margin-bottom: 14px;
+}
+.stop-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.stop {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.stop[open] {
+  border-color: var(--accent);
+}
+.stop summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 14px;
+  cursor: pointer;
+  list-style: none;
+}
+.stop summary::-webkit-details-marker {
+  display: none;
+}
+.stop.done .stop-who {
+  opacity: 0.6;
+}
+.stop-number {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--paper-2);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.stop-number.next {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.stop-who {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.stop-who b {
+  font-size: 16.5px;
+}
+.stop-body {
+  display: grid;
+  gap: 10px;
+  padding: 0 14px 14px;
+}
+.stop-body .notice {
+  margin: 0;
+}
+.stop-service {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.stop-main {
+  display: flex;
+  gap: 10px;
+}
+.stop-main > * {
+  flex: 1;
+}
+.stop-main .btn {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 50px;
+  justify-content: center;
+  text-align: center;
+}
+.stop-small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+}
+.stop-small > a {
+  padding: 10px 0;
+  font-weight: 600;
+}
+.stop-small .route-arrows {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.stop-small .route-arrows .btn {
+  min-width: 44px;
+  min-height: 40px;
+}
+.route-foot {
+  display: flex;
+  gap: 10px;
+  margin: 16px 0;
+}
+.route-foot .btn {
+  flex: 1;
+  justify-content: center;
+  text-align: center;
+}
+.route-attention {
+  text-align: center;
+  font-size: 13.5px;
+}
+.plan-ideas {
+  margin-bottom: 24px;
+}
+.plan-ideas h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+.plan-ideas ul,
+.plan-days {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.plan-ideas li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+}
+.plan-ideas li > div {
+  display: grid;
+  gap: 2px;
+}
+.plan-ideas li .action-button {
+  flex: none;
+}
+.plan-good {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--success-soft);
+  color: var(--ink);
+}
+.plan-days a {
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--ink);
+  text-decoration: none;
+}
+.plan-day-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.plan-names {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.plan-empty {
+  text-align: center;
+}
+.more-hidden {
+  margin-top: 22px;
+}
+.more-hidden summary {
+  cursor: pointer;
+  padding: 10px 0;
+  color: var(--ink-soft);
+}

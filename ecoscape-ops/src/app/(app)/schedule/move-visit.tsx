@@ -36,6 +36,7 @@ export function MoveVisit({
   repeatsEvery,
   back,
   startOpen = false,
+  label = "Move",
 }: {
   jobId: string;
   currentDate: string;
@@ -43,6 +44,7 @@ export function MoveVisit({
   repeatsEvery: number | null;
   back: string;
   startOpen?: boolean;
+  label?: string;
 }) {
   const [open, setOpen] = useState(startOpen);
   const [date, setDate] = useState(() => suggestedDay(today, currentDate));
@@ -51,8 +53,8 @@ export function MoveVisit({
 
   if (!open) {
     return (
-      <button type="button" className="btn small" onClick={() => setOpen(true)}>
-        Move
+      <button type="button" className={label === "Move" ? "btn small" : "btn secondary small"} onClick={() => setOpen(true)}>
+        {label}
       </button>
     );
   }

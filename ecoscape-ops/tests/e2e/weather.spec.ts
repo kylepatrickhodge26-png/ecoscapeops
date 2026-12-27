@@ -71,6 +71,7 @@ async function newOwner(browser: Browser, businessName: string) {
 
 test("an owner sets their service area and sees the rainiest of the next 3 days on the dashboard", async ({ page }) => {
   await signUpBusiness(page, "Forecast Lawns");
+  await page.goto("/overview");
   await expect(weatherCard(page)).toContainText("Add your service area");
   await weatherCard(page).getByRole("link", { name: "Add your service area" }).click();
   await expect(page).toHaveURL(/\/weather$/);
@@ -97,7 +98,7 @@ test("an owner sets their service area and sees the rainiest of the next 3 days 
   await expect(day(1)).toContainText("highest");
   await expect(day(2).locator(".big")).toHaveText(`${t2}%`);
 
-  await page.goto("/dashboard");
+  await page.goto("/overview");
   await expect(weatherCard(page).locator(".big")).toHaveText("80%");
   await expect(weatherCard(page)).toContainText("rain chance tomorrow");
   await expect(weatherCard(page)).toContainText("Ronkonkoma, NY · next 3 days");
@@ -113,13 +114,13 @@ test("each business sees the forecast for its own service area", async ({ page, 
 
   const { page: other } = await newOwner(browser, "City Lawns");
   await setServiceArea(other, FAKE_PLACES.newYork.zip);
-  await other.goto("/dashboard");
+  await other.goto("/overview");
   await expect(weatherCard(other).locator(".big")).toHaveText("65%");
   await expect(weatherCard(other)).toContainText(`rain chance ${formatShortDate(addDays(today(), 2))}`);
   await expect(weatherCard(other)).toContainText("New York, NY");
 
   // The other business setting its area changed nothing here.
-  await page.goto("/dashboard");
+  await page.goto("/overview");
   await expect(weatherCard(page).locator(".big")).toHaveText("80%");
   await expect(weatherCard(page)).toContainText("Ronkonkoma, NY");
   await expect(weatherCard(page)).not.toContainText("New York");
@@ -128,12 +129,12 @@ test("each business sees the forecast for its own service area", async ({ page, 
 test("a dry forecast and an unavailable one both read sensibly", async ({ page }) => {
   await signUpBusiness(page, "Sunny Lawns");
   await setServiceArea(page, FAKE_PLACES.beverlyHills.zip);
-  await page.goto("/dashboard");
+  await page.goto("/overview");
   await expect(weatherCard(page).locator(".big")).toHaveText("0%");
   await expect(weatherCard(page)).toContainText("no rain expected in the next 3 days");
 
   await setServiceArea(page, FAKE_PLACES.outage.zip);
-  await page.goto("/dashboard");
+  await page.goto("/overview");
   await expect(weatherCard(page)).toContainText("Forecast unavailable right now");
   // The rest of the dashboard still works.
   await expect(page.locator('[data-card="today"] .big')).toHaveText("0");
@@ -146,7 +147,7 @@ test("a crew member sees the rain risk, but can't move jobs or text customers", 
   await setServiceArea(page, FAKE_PLACES.ronkonkoma.zip);
   const maria = await joinCrew(browser, await addCrewMember(page, "Maria"));
 
-  await maria.goto("/dashboard");
+  await maria.goto("/overview");
   await expect(weatherCard(maria).locator(".big")).toHaveText("80%");
   await expect(weatherCard(maria).getByRole("link")).toHaveCount(0);
   await expect(maria.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveText(["Today", "My jobs"]);
@@ -178,7 +179,7 @@ test("moving a rainy day prepares a text for each opted-in customer, sent from t
   for (const id of Object.values(people)) await bookVisit(page, id, rainDay);
 
   // From the dashboard's rain-risk card.
-  await page.goto("/dashboard");
+  await page.goto("/overview");
   await weatherCard(page).getByRole("link", { name: "Move jobs & text customers →" }).click();
   await expect(page.getByLabel("Move visits from")).toHaveValue(rainDay);
   await expect(page.getByLabel("To")).toHaveValue(newDay);
