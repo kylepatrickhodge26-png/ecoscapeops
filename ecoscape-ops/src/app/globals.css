@@ -711,6 +711,16 @@ td:first-child {
   border-radius: var(--radius);
   margin-bottom: 8px;
 }
+.import-check {
+  margin-top: 16px;
+}
+.import-first-week {
+  max-width: 420px;
+}
+.import-preview .import-notes {
+  min-width: 180px;
+  white-space: pre-line;
+}
 .locate-progress {
   display: flex;
   align-items: center;
@@ -3144,6 +3154,58 @@ td:first-child {
   border-color: var(--accent-strong);
   color: var(--accent-ink);
   font-weight: 600;
+}
+/* Booking: the days you're already near this address (best-day.tsx). */
+.best-days {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.best-days-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.best-day {
+  display: grid;
+  gap: 2px;
+  min-height: 52px;
+  padding: 9px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.best-day.on {
+  border-color: var(--accent-strong);
+  background: var(--success-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-strong);
+}
+.best-day-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.best-day-date {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.best-day-tag {
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.best-day-why {
+  font-size: 13px;
+  color: var(--ink-soft);
 }
 .day-other {
   display: flex;

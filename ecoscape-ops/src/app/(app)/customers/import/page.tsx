@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { requireOwner } from "@/lib/auth";
+import { todayInTimeZone } from "@/lib/dates";
 
 import { ImportForm } from "./import-form";
 
 export const metadata: Metadata = { title: "Import customers" };
 
 export default async function ImportCustomersPage() {
-  await requireOwner();
+  const { business } = await requireOwner();
   return (
     <>
       <div className="pagehead">
@@ -17,10 +18,10 @@ export default async function ImportCustomersPage() {
             ← Customers
           </Link>
           <h1>Import customers</h1>
-          <div className="meta">Bring in the customers you already have, all at once.</div>
+          <div className="meta">Bring in the customers you already have, and their weekly visits, all at once.</div>
         </div>
       </div>
-      <ImportForm />
+      <ImportForm today={todayInTimeZone(business.time_zone)} />
     </>
   );
 }

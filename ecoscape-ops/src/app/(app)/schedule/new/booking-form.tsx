@@ -6,6 +6,7 @@ import { useActionState, useState } from "react";
 import type { AssigneeOption } from "@/lib/crew";
 import { PREFERRED_DAYS } from "@/lib/customers/schema";
 import { nextWeekdayOnOrAfter } from "@/lib/dates";
+import type { DayFit } from "@/lib/routes/best-day";
 import { VISITS_AHEAD } from "@/lib/schedule/constants";
 import type { BookingField } from "@/lib/schedule/schema";
 import { kindOfFrequency, type ServiceKind } from "@/lib/schedule/service";
@@ -13,7 +14,14 @@ import { kindOfFrequency, type ServiceKind } from "@/lib/schedule/service";
 import { bookService, type BookingFormState } from "../actions";
 import { ServiceFields } from "../service-fields";
 
-export type BookingCustomer = { id: string; name: string; preferredDay: string; inactive: boolean };
+export type BookingCustomer = {
+  id: string;
+  name: string;
+  preferredDay: string;
+  inactive: boolean;
+  // The days you're already near them, closest first (none until their address is placed).
+  bestDays: DayFit[];
+};
 
 // Like the prototype: the first visit defaults to the customer's preferred day.
 function firstVisitFor(customer: BookingCustomer | undefined, today: string) {
@@ -50,6 +58,8 @@ export function BookingForm({ customers, assignees, today, presetCustomer, prese
   const [startDate, setStartDate] = useState(values.start_date);
   const [dateTouched, setDateTouched] = useState(Boolean(presetDate));
   const [kind, setKind] = useState<ServiceKind>(kindOfFrequency(values.frequency));
+  const [customerId, setCustomerId] = useState(presetCustomer);
+  const chosen = customers.find((c) => c.id === customerId);
 
   const field = (name: BookingField) => ({
     id: name,
@@ -85,6 +95,7 @@ export function BookingForm({ customers, assignees, today, presetCustomer, prese
           {...field("customer_id")}
           defaultValue={values.customer_id}
           onChange={(e) => {
+            setCustomerId(e.target.value);
             if (!dateTouched) setStartDate(firstVisitFor(customers.find((c) => c.id === e.target.value), today));
           }}
         >
@@ -113,6 +124,7 @@ export function BookingForm({ customers, assignees, today, presetCustomer, prese
         firstInvalid={firstInvalid}
         today={today}
         assignees={assignees}
+        bestDays={chosen?.bestDays}
       />
 
       <div className="form-actions">

@@ -26,7 +26,7 @@ export function RouteHeader({ route, label, start, manual, canOrder }: {
           <span className="subtext">No shop address yet, so stops aren&apos;t in route order.</span>
         )}
         <div className="route-sub">
-          {manual ? "Order set by hand." : canOrder ? "Suggested order: nearest stop first." : null}{" "}
+          {manual ? "Order set by hand." : canOrder ? "Suggested order: the shortest round trip." : null}{" "}
           Use the arrows to change it.
         </div>
       </div>

@@ -1,12 +1,14 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
+
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireOwner } from "@/lib/auth";
-import { todayInTimeZone } from "@/lib/dates";
-import { MAX_IMPORT_CHARS, buildImport, isImportRole, type ImportRole } from "@/lib/customers/import";
+import { addDays, isISODate, monthOf, todayInTimeZone } from "@/lib/dates";
+import { MAX_IMPORT_CHARS, buildImport, firstVisitFor, isImportRole, type ImportRole, type ImportWork } from "@/lib/customers/import";
 import {
   customerDisplayName,
   customerFormValuesFromFormData,
@@ -282,6 +284,10 @@ export type ImportState = { error?: string };
 // Adds every customer in a pasted list or CSV file at once (see lib/customers/import.ts),
 // using the columns picked in the preview. Customers already on file (same phone number, or
 // same name and address) and rows with no way to reach anyone are left out.
+//
+// When the list says each customer's day and price, their repeat visits are booked too, from
+// the week picked. That includes customers already on file who have no repeat service yet, so
+// a list can be imported again to finish the job; anyone who has one is left exactly as is.
 export async function importCustomers(_prev: ImportState, formData: FormData): Promise<ImportState> {
   const { business } = await requireOwner();
   const text = String(formData.get("text") ?? "");
@@ -296,28 +302,42 @@ export async function importCustomers(_prev: ImportState, formData: FormData): P
   }
   const result = buildImport(text, { roles, hasHeader: formData.get("has_header") === "1" });
 
+  const today = todayInTimeZone(business.time_zone);
+  const firstWeek = String(formData.get("first_week") ?? "");
+  if (result.rows.some((r) => r.work) && !(isISODate(firstWeek) && firstWeek >= addDays(today, -6) && firstWeek <= addDays(today, 366))) {
+    return { error: "Pick the week the visits start: this week or later, within a year." };
+  }
+
   const supabase = await createClient();
-  const { data: existing, error: existingError } = await supabase
-    .from("customers")
-    .select("phone_digits, first_name, last_name, property_address")
-    .eq("business_id", business.id);
-  if (existingError) {
-    console.error("Loading customers for an import failed", existingError);
+  const [{ data: existing, error: existingError }, { data: plans, error: plansError }] = await Promise.all([
+    supabase.from("customers").select("id, phone_digits, first_name, last_name, property_address").eq("business_id", business.id),
+    supabase.from("service_plans").select("customer_id").eq("business_id", business.id).eq("active", true).neq("frequency", "one_time"),
+  ]);
+  if (existingError || plansError) {
+    console.error("Loading customers for an import failed", existingError ?? plansError);
     return { error: "We couldn't check your customers. Please try again." };
   }
   const key = (c: { first_name: string; last_name: string; property_address: string }) =>
     `${c.first_name} ${c.last_name}|${c.property_address}`.toLowerCase().replace(/\s+/g, " ").trim();
-  const phones = new Set(existing.map((c) => c.phone_digits).filter(Boolean));
-  const names = new Set(existing.map(key));
+  // Who's already there, by phone number and by name and address, including the rows above.
+  const byPhone = new Map(existing.filter((c) => c.phone_digits).map((c) => [c.phone_digits, c.id]));
+  const byName = new Map(existing.map((c) => [key(c), c.id]));
+  const hasRepeat = new Set(plans.map((p) => p.customer_id));
 
-  const today = todayInTimeZone(business.time_zone);
   const rows = [];
+  const toBook: { customer_id: string; work: ImportWork }[] = [];
+  const unchanged = new Set<string>();
   let duplicates = 0;
   let unusable = result.skipped.length;
   for (const row of result.rows) {
     const digits = phoneDigits(row.phone);
-    if ((digits && phones.has(digits)) || names.has(key(row))) {
+    const onFile = (digits && byPhone.get(digits)) || byName.get(key(row));
+    if (onFile) {
       duplicates++;
+      if (row.work && !hasRepeat.has(onFile)) {
+        toBook.push({ customer_id: onFile, work: row.work });
+        hasRepeat.add(onFile);
+      } else if (row.work && !toBook.some((b) => b.customer_id === onFile)) unchanged.add(onFile);
       continue;
     }
     const parsed = parseCustomer({
@@ -329,16 +349,22 @@ export async function importCustomers(_prev: ImportState, formData: FormData): P
       property_address: row.property_address,
       service_notes: row.service_notes,
       customer_since: today,
+      ...(row.work && { preferred_day: row.work.day }),
     });
     if (!parsed.success) {
       unusable++;
       continue;
     }
-    if (digits) phones.add(digits);
-    names.add(key(row));
-    rows.push({ ...parsed.data, business_id: business.id });
+    const id = randomUUID();
+    if (digits) byPhone.set(digits, id);
+    byName.set(key(row), id);
+    rows.push({ ...parsed.data, id, business_id: business.id });
+    if (row.work) {
+      toBook.push({ customer_id: id, work: row.work });
+      hasRepeat.add(id);
+    }
   }
-  if (rows.length === 0) {
+  if (rows.length === 0 && toBook.length === 0) {
     return {
       error:
         duplicates > 0
@@ -347,18 +373,46 @@ export async function importCustomers(_prev: ImportState, formData: FormData): P
     };
   }
 
-  const { data: added, error } = await supabase.from("customers").insert(rows).select("id");
-  if (error) {
-    console.error("Importing customers failed", error);
-    return { error: "We couldn't add those customers. Please try again." };
+  if (rows.length > 0) {
+    const { error } = await supabase.from("customers").insert(rows);
+    if (error) {
+      console.error("Importing customers failed", error);
+      return { error: "We couldn't add those customers. Please try again." };
+    }
   }
+
+  // Their repeat visits (the database adds the next 6 for each). If this fails, the customers
+  // are still there, and importing the same list again books them.
+  let booked = 0;
+  if (toBook.length > 0) {
+    const { error } = await supabase.from("service_plans").insert(
+      toBook.map(({ customer_id, work }) => ({
+        business_id: business.id,
+        customer_id,
+        service_name: work.service_name,
+        price: work.price,
+        frequency: work.frequency,
+        start_date: firstVisitFor(work.day, firstWeek, today),
+      })),
+    );
+    if (error) console.error("Booking imported customers' visits failed", error);
+    else booked = toBook.length;
+  }
+
   // Look up as many addresses as there's time for now; the customers page finishes the rest.
   try {
-    await locatePendingCustomers(business.id, { customerIds: added.map((c) => c.id), budgetMs: 6_000 });
+    await locatePendingCustomers(business.id, { customerIds: rows.map((c) => c.id), budgetMs: 6_000 });
   } catch (lookupError) {
     console.error("Looking up imported addresses failed", lookupError);
   }
-  redirect(`/customers?notice=imported&added=${added.length}&same=${duplicates}&bad=${unusable}`);
+  const done = new URLSearchParams({ notice: "imported", added: String(rows.length), same: String(duplicates), bad: String(unusable) });
+  if (toBook.length > 0) {
+    done.set("booked", String(booked));
+    if (booked > 0) done.set("from", monthOf(firstVisitFor("monday", firstWeek, today)));
+    else done.set("unbooked", String(toBook.length));
+  }
+  if (unchanged.size > 0) done.set("kept", [...unchanged].slice(0, 30).join(","));
+  redirect(`/customers?${done}`);
 }
 
 // After an import: look up the addresses still waiting, a batch at a time, while the

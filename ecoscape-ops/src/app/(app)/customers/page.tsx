@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { requireOwner } from "@/lib/auth";
 import { customerDisplayName, preferredDayLabel, type Customer } from "@/lib/customers/schema";
+import { isISOMonth } from "@/lib/dates";
 import { getShop } from "@/lib/geo/customers";
 import { createClient } from "@/lib/supabase/server";
 
@@ -26,7 +27,8 @@ const sortKey = (c: ListCustomer) => `${c.last_name} ${c.first_name}`.trim() || 
 
 export default async function CustomersPage(props: PageProps<"/customers">) {
   const { business } = await requireOwner();
-  const { notice, added, same, bad } = await props.searchParams;
+  const params = await props.searchParams;
+  const { notice } = params;
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -63,14 +65,7 @@ export default async function CustomersPage(props: PageProps<"/customers">) {
       </div>
 
       {notice === "deleted" && <Notice tone="success">Customer deleted.</Notice>}
-      {notice === "imported" && (
-        <Notice tone="success">
-          Added {count(added)} {count(added) === 1 ? "customer" : "customers"} from your list.
-          {count(same) > 0 && ` ${count(same)} ${count(same) === 1 ? "was" : "were"} already in your customers.`}
-          {count(bad) > 0 && ` ${count(bad)} ${count(bad) === 1 ? "row was" : "rows were"} left out.`} Open each one to book
-          their work.
-        </Notice>
-      )}
+      {notice === "imported" && <ImportedNotice params={params} customers={customers} />}
       {waiting > 0 &&
         (shop ? (
           <LocateProgress waiting={waiting} />
@@ -127,6 +122,52 @@ export default async function CustomersPage(props: PageProps<"/customers">) {
           )}
         </div>
       </div>
+    </>
+  );
+}
+
+// What an import did: who was added, whose visits were booked, and who was left as they were.
+function ImportedNotice({ params, customers }: { params: Awaited<PageProps<"/customers">["searchParams"]>; customers: ListCustomer[] }) {
+  const [added, same, bad, booked, unbooked] = [params.added, params.same, params.bad, params.booked, params.unbooked].map(count);
+  const people = (n: number) => (n === 1 ? "customer" : "customers");
+  const keptIds = typeof params.kept === "string" ? params.kept.split(",") : [];
+  const kept = customers.filter((c) => keptIds.includes(c.id));
+  return (
+    <>
+      <Notice tone="success">
+        {added > 0 && `Added ${added} ${people(added)} from your list. `}
+        {booked > 0 && (
+          <>
+            Booked repeat visits for {booked} {people(booked)}.{" "}
+            {isISOMonth(params.from) && (
+              <>
+                <Link href={`/schedule?month=${params.from}`}>See them on the calendar</Link>.{" "}
+              </>
+            )}
+          </>
+        )}
+        {same > 0 && `${same} ${same === 1 ? "was" : "were"} already in your customers. `}
+        {bad > 0 && `${bad} ${bad === 1 ? "row was" : "rows were"} left out. `}
+        {booked === 0 && unbooked === 0 && "Open each one to book their work."}
+      </Notice>
+      {unbooked > 0 && (
+        <Notice tone="error">
+          The visits for {unbooked} {people(unbooked)} couldn&apos;t be booked. Import the same list again to book them; no one is
+          added twice.
+        </Notice>
+      )}
+      {kept.length > 0 && (
+        <Notice tone="warn">
+          Already had repeat visits, so nothing about them changed:{" "}
+          {kept.map((c, i) => (
+            <span key={c.id}>
+              {i > 0 && ", "}
+              <Link href={`/customers/${c.id}`}>{customerDisplayName(c)}</Link>
+            </span>
+          ))}
+          . To put someone on a new day, open them, tap a visit, then Move, and tick “their regular day”.
+        </Notice>
+      )}
     </>
   );
 }

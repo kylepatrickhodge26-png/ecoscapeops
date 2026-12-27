@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 
+import { BestDayNote } from "@/components/best-day";
 import type { AssigneeOption } from "@/lib/crew";
 import {
   CUSTOMER_STATUSES,
@@ -15,6 +16,7 @@ import {
   type CustomerFormValues,
 } from "@/lib/customers/schema";
 import { weekdayOf } from "@/lib/dates";
+import type { BestDayAnswer } from "@/lib/routes/best-day";
 import { VISITS_AHEAD } from "@/lib/schedule/constants";
 import { emptyServiceFormValues, type ServiceKind } from "@/lib/schedule/service";
 
@@ -67,6 +69,7 @@ export function CustomerForm({ action, initialValues, submitLabel, cancelHref, b
     setPreferredDay((k === "repeat" ? weekdayKey(date) : undefined) ?? initialValues.preferred_day);
   };
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const bestDay = useBestDay();
   const detailsHaveError = MORE_DETAILS.some((f) => errors[f]);
 
   // React resets a form after its action runs, and a <select> doesn't pick up a changed
@@ -151,7 +154,14 @@ export function CustomerForm({ action, initialValues, submitLabel, cancelHref, b
       </div>
       <div className="field">
         <label htmlFor="property_address">Property address</label>
-        <input {...field("property_address")} defaultValue={values.property_address} autoComplete="off" maxLength={300} />
+        <input
+          {...field("property_address")}
+          defaultValue={values.property_address}
+          autoComplete="off"
+          maxLength={300}
+          onBlur={booking ? (e) => bestDay.find(e.target.value) : undefined}
+        />
+        <BestDayNote answer={bestDay.answer} looking={bestDay.looking} />
         {error("property_address")}
       </div>
       <div className="field checkbox">
@@ -179,6 +189,8 @@ export function CustomerForm({ action, initialValues, submitLabel, cancelHref, b
           today={booking.today}
           assignees={booking.assignees}
           allowNone
+          // (For a one-time job, the note under the address says it.)
+          bestDays={kind === "repeat" ? bestDay.answer?.fits : undefined}
         />
       )}
 
@@ -277,6 +289,39 @@ export function CustomerForm({ action, initialValues, submitLabel, cancelHref, b
       </div>
     </form>
   );
+}
+
+// Adding a customer: the best day for the address just typed. Asked for when the owner leaves
+// the address field; if it can't be worked out, booking works exactly as it would without it.
+function useBestDay() {
+  const [answer, setAnswer] = useState<BestDayAnswer>();
+  const [looking, setLooking] = useState(false);
+  const asked = useRef("");
+  const find = async (typed: string) => {
+    const address = typed.trim();
+    if (address === asked.current) return;
+    asked.current = address;
+    setAnswer(undefined);
+    // Too short to be a street address.
+    setLooking(address.length >= 5);
+    if (address.length < 5) return;
+    let found: BestDayAnswer | undefined;
+    try {
+      const response = await fetch("/schedule/best-day", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ address }),
+      });
+      if (response.ok) found = await response.json();
+    } catch {
+      // Offline, or the page is closing.
+    }
+    // The address may have been changed again in the meantime.
+    if (asked.current !== address) return;
+    setAnswer(found);
+    setLooking(false);
+  };
+  return { answer, looking, find };
 }
 
 // Adding a customer: the less-used details fold under "More details" (opened when one of
