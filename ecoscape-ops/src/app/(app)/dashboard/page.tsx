@@ -194,6 +194,12 @@ async function OwnerRoute({ membership, params }: { membership: Membership; para
           <div className="empty">
             <div className="big">{day === today ? "Nothing booked today" : "Nothing booked this day"}</div>
             {after && <Link href={`/dashboard?day=${after}`}>Next stops: {formatLongDate(after)}</Link>}
+            {/* Nothing booked at all yet. */}
+            {!after && !before && (
+              <Link className="btn" href="/customers/new">
+                + Add customer
+              </Link>
+            )}
           </div>
         </div>
       )}

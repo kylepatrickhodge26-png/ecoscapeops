@@ -189,6 +189,7 @@ test("another business never sees this business's expenses", async ({ page, brow
 
   const birch = await (await browser.newContext({ timezoneId: TIME_ZONE })).newPage();
   await signUpBusiness(birch, "Birch Tree Services");
+  await birch.goto("/overview");
   await expect(profit(birch)).toContainText("revenue minus $0.00 in expenses this month");
   await birch.goto("/expenses");
   await expect(birch.getByText("No expenses this month")).toBeVisible();

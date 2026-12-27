@@ -71,6 +71,7 @@ async function newOwner(browser: Browser, businessName: string) {
 
 test("an owner sets their service area and sees the rainiest of the next 3 days on the dashboard", async ({ page }) => {
   await signUpBusiness(page, "Forecast Lawns");
+  await page.goto("/overview");
   await expect(weatherCard(page)).toContainText("Add your service area");
   await weatherCard(page).getByRole("link", { name: "Add your service area" }).click();
   await expect(page).toHaveURL(/\/weather$/);
